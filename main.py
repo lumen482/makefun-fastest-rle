@@ -23,7 +23,12 @@ _RUNS = re.compile(rb"([a-z])\1*")
 def encode(data: bytes) -> bytes:
     if not _HAS_REPEAT.search(data):
         return data.replace(b"", b"1")[1:]
-    return _RUNS.sub(lambda m: m.group()[:1] + str(len(m.group())).encode(), data)
+    return _RUNS.sub(_encode_run, data)
+
+
+def _encode_run(m) -> bytes:
+    run = m.group()
+    return run[:1] + str(len(run)).encode()
 
 
 def main() -> int:
